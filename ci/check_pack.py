@@ -23,9 +23,10 @@ GUIDE = "https://hyperboiled.com/get-started.md"
 MCP = "https://app.hyperboiled.com/api/v1/mcp"
 READ_SCOPES = ["inventory.read", "offline_access"]
 SCOPED_MCP_CONFIG = ".mcp.json"
+CODEX_MCP_CONFIG = ".codex-plugin/mcp.json"
 CURSOR_MCP_CONFIG = ".cursor-plugin/mcp.json"
 MANIFESTS = {
-    ".codex-plugin/plugin.json": SCOPED_MCP_CONFIG,
+    ".codex-plugin/plugin.json": CODEX_MCP_CONFIG,
     ".claude-plugin/plugin.json": SCOPED_MCP_CONFIG,
     ".cursor-plugin/plugin.json": CURSOR_MCP_CONFIG,
 }
@@ -71,7 +72,20 @@ def validate_plugin(files):
         "scopes": READ_SCOPES,
         "oauth": {"scopes": " ".join(READ_SCOPES)},
     }
-    for path, server in ((SCOPED_MCP_CONFIG, scoped_server), (CURSOR_MCP_CONFIG, production_server)):
+    codex_server = {
+        **production_server,
+        "scopes": READ_SCOPES,
+        "oauth": {
+            "client_id": "hyperboiled-codex",
+            "resource": MCP,
+            "callback_url": "http://127.0.0.1/callback",
+        },
+    }
+    for path, server in (
+        (CODEX_MCP_CONFIG, codex_server),
+        (SCOPED_MCP_CONFIG, scoped_server),
+        (CURSOR_MCP_CONFIG, production_server),
+    ):
         if path not in files or json.loads(files[path]) != {"mcpServers": {NAME: server}}:
             raise ValueError(f"{path} must declare only the expected production Hyperboiled MCP connection")
 
@@ -112,7 +126,7 @@ def build_pack():
     if {entry.name for entry in (ROOT / "skills").iterdir()} != set(SKILLS):
         raise ValueError("unexpected Hyperboiled skill directories")
     skills = {f"{name}/SKILL.md": read_skill(name) for name in SKILLS}
-    plugin_files = (SCOPED_MCP_CONFIG, CURSOR_MCP_CONFIG, *MANIFESTS, *MARKETPLACES, "README.md", "assets/hyperboiled.svg")
+    plugin_files = (CODEX_MCP_CONFIG, SCOPED_MCP_CONFIG, CURSOR_MCP_CONFIG, *MANIFESTS, *MARKETPLACES, "README.md", "assets/hyperboiled.svg")
     plugin = {path: read_payload(path) for path in plugin_files}
     validate_plugin(plugin)
     plugin.update({f"skills/{path}": content for path, content in skills.items()})

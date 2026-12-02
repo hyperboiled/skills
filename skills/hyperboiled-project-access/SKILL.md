@@ -5,7 +5,9 @@ description: Use when someone asks who can access a Hyperboiled Project, Server 
 
 # Hyperboiled project access
 
-Identify the organization, exact project and groups or servers. When “access” is ambiguous, ask whether the user means inventory visibility, an app action such as Terminal or Operations, or SSH login as a named Linux user. Report each requested layer separately. [Hyperboiled setup guide](https://hyperboiled.com/get-started.md)
+Identify the organization, exact project and groups or servers. When “access” is ambiguous, ask whether the user means inventory visibility, an app action such as Terminal or Operations, or SSH login as a named Linux user. Report each requested layer separately.
+
+When the current connection lacks a scope required for the requested action, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions in the same project or organization, then verify the grant with `whoami` and resolve the target again.
 
 ## Inspect current access
 

@@ -5,7 +5,9 @@ description: Use when someone asks to enable key-only SSH or Fail2Ban in Hyperbo
 
 # Hyperboiled server hardening
 
-Confirm the requested servers, whether the user wants key-only SSH, Fail2Ban, or both, and the intended trusted networks. Inspect the live tool catalog and verify the account, organization, project and scopes with `whoami`. Resolve exact servers and current Agent identities. Use the native operations advertised for that deployment. [Hyperboiled setup guide](https://hyperboiled.com/get-started.md)
+Confirm the requested servers, whether the user wants key-only SSH, Fail2Ban, or both, and the intended trusted networks. Inspect the live tool catalog and verify the account, organization, project and scopes with `whoami`. Resolve exact servers and current Agent identities. Use the native operations advertised for that deployment.
+
+When the current connection lacks a scope required for the requested action, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions in the same project or organization, then verify the grant with `whoami` and resolve the target again.
 
 ## Preserve operator access before SSH changes
 

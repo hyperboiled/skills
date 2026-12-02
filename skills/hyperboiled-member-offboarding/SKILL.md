@@ -5,7 +5,9 @@ description: Use when someone asks to offboard a Hyperboiled member, preview the
 
 # Hyperboiled member offboarding
 
-Identify the exact person, organization and intended reach of the change. Disabling an organization membership, removing a resource assignment, and revoking an individual SSH grant have distinct effects. Use the managed SSH access skill for an individual grant. Clarify phrases such as “remove this person” when the target or reach is ambiguous. A preview request stays read-only. [Hyperboiled setup guide](https://hyperboiled.com/get-started.md)
+Identify the exact person, organization and intended reach of the change. Disabling an organization membership, removing a resource assignment, and revoking an individual SSH grant have distinct effects. Use the managed SSH access skill for an individual grant. Clarify phrases such as “remove this person” when the target or reach is ambiguous. A preview request stays read-only.
+
+When the current connection lacks a scope required for the requested action, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions in the same project or organization, then verify the grant with `whoami` and resolve the target again.
 
 ## Preview current impact
 

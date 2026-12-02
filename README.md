@@ -21,6 +21,10 @@ codex mcp login hyperboiled --no-browser --scopes inventory.read,offline_access
 
 Open the printed URL in your usual browser profile. In the desktop app, select **Authenticate** for the bundled Hyperboiled server. [Codex MCP documentation](https://developers.openai.com/codex/mcp)
 
+After upgrading from a connection labeled **Unverified assistant · Codex**, reload the updated plugin and start sign-in again. If Codex still shows the old connection as authenticated, run `codex mcp logout hyperboiled` locally and then use the login command above. Choose **Create a new connection** for your intended project or organization once. The old connection remains separate in **My account → Connected assistants**.
+
+For later scope changes on the registered Codex connection, choose **Update an existing connection** and keep the same project or organization.
+
 ### Claude Code
 
 ```sh
@@ -48,20 +52,22 @@ Start a fresh session and reuse your MCP connection for the intended environment
 
 The account holder completes browser consent on the intended Hyperboiled origin. Select the intended organization or project and start with **Read inventory**. Run `whoami` and check the account, organization, project if selected, and granted scopes before using other tools. Your current Hyperboiled permissions apply on each call.
 
-For a task that needs writes, request only the required actions and review them in the browser. For example, registering server records requires `servers.create`.
+### Add permissions to an existing connection
 
-```sh
-codex mcp login hyperboiled --no-browser --scopes inventory.read,offline_access,servers.create
-```
+Start with read access to show inventory. For a requested action that needs another scope, use `whoami` and the live tool catalog to find the missing permission. If the operation is allowed for the current role, ask the account holder to approve only the additional scopes for that task. Keep the existing account, organization or project, and granted scopes. Choose **Update an existing connection** when Hyperboiled offers it. After consent, run `whoami` again, confirm the account, boundary and scopes, and resolve the exact target again before acting.
 
-For Claude Code, use the standalone skills and configure the intended connection with an explicit scope string. For the same registration task on production, configure and authenticate one entry in the working project.
+Use a read-only eligibility check for the requested operation when the catalog provides one. For server creation, call `list_project_groups` with `scope: "servers.create"` in the intended project. On an OAuth challenge, use the client's reconnect action if offered, or name the missing permission and give the supported explicit authorization step below. A role denial needs an authorized resource manager. If the check or operation is unavailable in this client, offer the corresponding Hyperboiled app action.
 
-```sh
-claude mcp add-json hyperboiled '{"type":"http","url":"https://app.hyperboiled.com/api/v1/mcp","oauth":{"scopes":"inventory.read offline_access servers.create"}}'
-claude mcp login hyperboiled --no-browser
-```
+- **Codex.** If you see **Reconnect MCP server**, choose **Reconnect**. If the client does not offer a scoped prompt, run `codex mcp login hyperboiled --no-browser --scopes inventory.read,offline_access,servers.create`. This example assumes a read-only connection and a request to register servers. Use the actual MCP entry name and include all currently granted scopes plus the additions needed for this task.
+- **Claude Code.** The bundled connection uses a fixed read-scope list. For writes, use an editable standalone entry. Keep its verified URL and existing scopes, append the required scopes in `oauth.scopes`, and authenticate it again. If an earlier grant is absent from the picker because the entry has a different OAuth client, ask the account holder to approve a separate connection for the same project or organization.
 
-If a Hyperboiled connection already exists under that name, review its endpoint and grant before changing it. For Cursor, choose only the actions required when Hyperboiled offers them during consent. If the required scopes are unavailable, use an explicit-scope connection in Codex or Claude Code.
+  For a new standalone entry on public Hyperboiled, this example adds server-creation scope. Use the verified endpoint and scope list for your actual task.
+
+  ```sh
+  claude mcp add-json hyperboiled-write '{"type":"http","url":"https://app.hyperboiled.com/api/v1/mcp","oauth":{"scopes":"inventory.read offline_access servers.create"}}'
+  claude mcp login hyperboiled-write --no-browser
+  ```
+- **Cursor and other MCP clients.** Use the existing connection's login or reconnect flow if consent displays the missing permission. If it is unavailable in that client, offer the corresponding Hyperboiled app action or an explicit-scope client that supports it, with the same project or organization.
 
 ## Skills
 

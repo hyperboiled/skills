@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "hyperboiled": {
+      "type": "http",
+      "url": "https://app.hyperboiled.com/api/v1/mcp",
+      "scopes": ["inventory.read", "offline_access"],
+      "oauth": {
+        "client_id": "hyperboiled-codex",
+        "resource": "https://app.hyperboiled.com/api/v1/mcp",
+        "callback_url": "http://127.0.0.1/callback"
+      }
+    }
+  }
+}

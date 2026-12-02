@@ -5,7 +5,9 @@ description: Use when someone asks to update Hyperboiled Agent on one or many se
 
 # Hyperboiled Agent maintenance
 
-Confirm the intended organization, project, server set and release intent. Verify the selected connection with `whoami` and inspect the live catalog for `agent.update` and its resolver. Work through the native signed release workflow. [Hyperboiled setup guide](https://hyperboiled.com/get-started.md)
+Confirm the intended organization, project, server set and release intent. Verify the selected connection with `whoami` and inspect the live catalog for `agent.update` and its resolver. Work through the native signed release workflow.
+
+When the current connection lacks a scope required for the requested action, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions in the same project or organization, then verify the grant with `whoami` and resolve the target again.
 
 ## Resolve the rollout
 
