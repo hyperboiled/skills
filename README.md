@@ -71,13 +71,13 @@ Use a read-only eligibility check for the requested operation when the catalog p
 
 ## Audit SSH post-quantum readiness
 
-Bring your own host list, static Ansible inventory, trusted inventory export, or scoped Hyperboiled inventory. The audit and guided rotation skills also work without a Hyperboiled account. For example, ask:
+Audit the hosts in your inventory, then use the findings to decide which keys need rotating. The two skills accept a host list, static Ansible inventory, a trusted inventory export or scoped Hyperboiled inventory. You can use them with your own inventory without a Hyperboiled account.
 
 > Audit the hosts in inventory.yml for the ops account. Use our approved access path. Show negotiated key exchange, host authentication, user authentication and the keys in the reviewed files. Keep every missing observation visible and give me an HTML report.
 
-> Help rotate the keys on one staging host first. Verify the replacement after our next Ansible run before retiring the old key.
+> Use this report to plan key rotation across the affected hosts and accounts. Start with a staging host, verify the new login, then guide me through the remaining hosts in batches. After Ansible runs, show where the new key works, where the old key is gone, and which hosts are still pending.
 
-A green result applies to the recorded checks, endpoints and time. Hyperboiled inventory or a list of supported algorithms alone cannot verify a handshake. The guided rotation skill covers compatibility, canary access and recovery. Hybrid user-key installation through Hyperboiled depends on the deployed key validator. [OpenSSH release notes](https://www.openbsd.org/openssh/releasenotes.html)
+A green result applies to the recorded checks, endpoints and time. Hyperboiled inventory or a list of supported algorithms alone cannot verify a handshake. If only the key exchange needs upgrading, the existing login key can stay in place. Hybrid user-key installation through Hyperboiled depends on the deployed key validator. [OpenSSH release notes](https://www.openbsd.org/openssh/releasenotes.html)
 
 This report came from a disposable OpenSSH 10.6p2 session using a pre-pinned host key and a separate user key. Its only authorized keys file was checked separately.
 
@@ -90,7 +90,7 @@ This report came from a disposable OpenSSH 10.6p2 session using a pre-pinned hos
 | [Inventory](skills/hyperboiled-inventory/SKILL.md) | “Show the servers in Project Alpha and tell me when Agent last checked in on staging.” |
 | [Server import](skills/hyperboiled-server-import/SKILL.md) | “Preview the hosts in this Ansible inventory for Project Alpha → Staging.” |
 | [SSH post-quantum audit](skills/hyperboiled-ssh-pq-audit/SKILL.md) | “Check SSH across this host list and generate a report.” |
-| [Guided SSH upgrade and key rotation](skills/hyperboiled-ssh-pq-rotation/SKILL.md) | “Plan the client and host upgrades, then verify my new login key on the canary.” |
+| [Guided SSH upgrade and key rotation](skills/hyperboiled-ssh-pq-rotation/SKILL.md) | “Help me rotate this key everywhere it is authorized and verify each host after provisioning.” |
 | [Managed SSH access](skills/hyperboiled-ssh-access/SKILL.md) | “Review the managed SSH grants on staging-api.” |
 | [Agent onboarding](skills/hyperboiled-agent-onboarding/SKILL.md) | “Resume Agent installation on the server I already added and tell me when it connects.” |
 | [SSH troubleshooting](skills/hyperboiled-ssh-troubleshooting/SKILL.md) | “I have a grant on staging-api. Why does my local SSH login fail?” |
