@@ -17,8 +17,12 @@ SKILLS = (
     "hyperboiled-server-hardening",
     "hyperboiled-server-import",
     "hyperboiled-ssh-access",
+    "hyperboiled-ssh-pq-audit",
+    "hyperboiled-ssh-pq-rotation",
     "hyperboiled-ssh-troubleshooting",
 )
+# Additional files are opt-in per skill. Never glob unreviewed content into a release.
+SUPPORT = {"hyperboiled-ssh-pq-audit": ("scripts/inventory.py", "scripts/observe.py", "scripts/report.py")}
 GUIDE = "https://hyperboiled.com/get-started.md"
 MCP = "https://app.hyperboiled.com/api/v1/mcp"
 READ_SCOPES = ["inventory.read", "offline_access"]
@@ -54,7 +58,13 @@ def read_payload(relative):
 def read_skill(name):
     relative = f"skills/{name}/SKILL.md"
     text = read_payload(relative)
-    if {entry.name for entry in (ROOT / relative).parent.iterdir()} != {"SKILL.md"}:
+    directory = (ROOT / relative).parent
+    allowed = {Path("SKILL.md")}
+    for filename in SUPPORT.get(name, ()):
+        path = Path(filename)
+        allowed.add(path)
+        allowed.update(parent for parent in path.parents if parent != Path("."))
+    if {entry.relative_to(directory) for entry in directory.rglob("*")} != allowed:
         raise ValueError(f"{name} includes unreviewed payload files")
     prefix = f"---\nname: {name}\ndescription: Use when "
     header, separator, body = text[len(prefix) :].partition("\n---\n")
@@ -119,15 +129,25 @@ def write_archive(name, files):
             entry = ZipInfo(path)
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
-            archive.writestr(entry, content.encode("utf-8"))
+            archive.writestr(entry, content)
 
 
 def build_pack():
     if {entry.name for entry in (ROOT / "skills").iterdir()} != set(SKILLS):
         raise ValueError("unexpected Hyperboiled skill directories")
     skills = {f"{name}/SKILL.md": read_skill(name) for name in SKILLS}
+    for name, additions in SUPPORT.items():
+        for filename in additions:
+            skills[f"{name}/{filename}"] = read_payload(f"skills/{name}/{filename}")
     plugin_files = (CODEX_MCP_CONFIG, SCOPED_MCP_CONFIG, CURSOR_MCP_CONFIG, *MANIFESTS, *MARKETPLACES, "README.md", "assets/hyperboiled.svg")
     plugin = {path: read_payload(path) for path in plugin_files}
+    screenshot = "assets/ssh-pq-report.png"
+    image = ROOT / screenshot
+    if image.is_symlink() or not image.is_file():
+        raise ValueError(f"{screenshot} must be a regular file")
+    plugin[screenshot] = image.read_bytes()
+    if not plugin[screenshot].startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError(f"{screenshot} must be a PNG")
     validate_plugin(plugin)
     plugin.update({f"skills/{path}": content for path, content in skills.items()})
     write_archive("hyperboiled-skills.zip", skills)

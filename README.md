@@ -69,12 +69,28 @@ Use a read-only eligibility check for the requested operation when the catalog p
   ```
 - **Cursor and other MCP clients.** Use the existing connection's login or reconnect flow if consent displays the missing permission. If it is unavailable in that client, offer the corresponding Hyperboiled app action or an explicit-scope client that supports it, with the same project or organization.
 
+## Audit SSH post-quantum readiness
+
+Bring your own host list, static Ansible inventory, trusted inventory export, or scoped Hyperboiled inventory. The audit and guided rotation skills also work without a Hyperboiled account. For example, ask:
+
+> Audit the hosts in inventory.yml for the ops account. Use our approved access path. Show negotiated key exchange, host authentication, user authentication and the keys in the reviewed files. Keep every missing observation visible and give me an HTML report.
+
+> Help rotate the keys on one staging host first. Verify the replacement after our next Ansible run before retiring the old key.
+
+A green result applies to the recorded checks, endpoints and time. Hyperboiled inventory or a list of supported algorithms alone cannot verify a handshake. The guided rotation skill covers compatibility, canary access and recovery. Hybrid user-key installation through Hyperboiled depends on the deployed key validator. [OpenSSH release notes](https://www.openbsd.org/openssh/releasenotes.html)
+
+This report came from a disposable OpenSSH 10.6p2 session using a pre-pinned host key and a separate user key. Its only authorized keys file was checked separately.
+
+![Four SSH checks passed on one lab host and account](assets/ssh-pq-report.png)
+
 ## Skills
 
 | Skill | Example request |
 | --- | --- |
 | [Inventory](skills/hyperboiled-inventory/SKILL.md) | “Show the servers in Project Alpha and tell me when Agent last checked in on staging.” |
 | [Server import](skills/hyperboiled-server-import/SKILL.md) | “Preview the hosts in this Ansible inventory for Project Alpha → Staging.” |
+| [SSH post-quantum audit](skills/hyperboiled-ssh-pq-audit/SKILL.md) | “Check SSH across this host list and generate a report.” |
+| [Guided SSH upgrade and key rotation](skills/hyperboiled-ssh-pq-rotation/SKILL.md) | “Plan the client and host upgrades, then verify my new login key on the canary.” |
 | [Managed SSH access](skills/hyperboiled-ssh-access/SKILL.md) | “Review the managed SSH grants on staging-api.” |
 | [Agent onboarding](skills/hyperboiled-agent-onboarding/SKILL.md) | “Resume Agent installation on the server I already added and tell me when it connects.” |
 | [SSH troubleshooting](skills/hyperboiled-ssh-troubleshooting/SKILL.md) | “I have a grant on staging-api. Why does my local SSH login fail?” |

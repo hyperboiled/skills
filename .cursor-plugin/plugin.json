@@ -1,7 +1,7 @@
 {
   "name": "hyperboiled",
-  "version": "0.1.4",
-  "description": "Find servers, import inventory, and manage SSH access with Hyperboiled.",
+  "version": "0.2.0",
+  "description": "Audit SSH post-quantum readiness, plan key rotations, and manage server inventory and access.",
   "author": {
     "name": "Hyperboiled"
   },
