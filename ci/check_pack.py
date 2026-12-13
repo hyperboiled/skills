@@ -18,12 +18,16 @@ SKILLS = (
     "hyperboiled-server-hardening",
     "hyperboiled-server-import",
     "hyperboiled-ssh-access",
+    "hyperboiled-ssh-access-review",
     "hyperboiled-ssh-pq-audit",
     "hyperboiled-ssh-pq-rotation",
     "hyperboiled-ssh-troubleshooting",
 )
 # Additional files are opt-in per skill. Never glob unreviewed content into a release.
-SUPPORT = {"hyperboiled-ssh-pq-audit": ("scripts/inventory.py", "scripts/observe.py", "scripts/report.py")}
+SUPPORT = {
+    "hyperboiled-ssh-access-review": ("scripts/ansible_recap.py", "scripts/review.py"),
+    "hyperboiled-ssh-pq-audit": ("scripts/inventory.py", "scripts/observe.py", "scripts/report.py"),
+}
 GUIDE = "https://hyperboiled.com/get-started.md"
 MCP = "https://app.hyperboiled.com/api/v1/mcp"
 READ_SCOPES = ["inventory.read", "offline_access"]
