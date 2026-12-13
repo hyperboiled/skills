@@ -14,6 +14,7 @@ SKILLS = (
     "hyperboiled-inventory",
     "hyperboiled-member-offboarding",
     "hyperboiled-project-access",
+    "hyperboiled-server-configuration",
     "hyperboiled-server-hardening",
     "hyperboiled-server-import",
     "hyperboiled-ssh-access",

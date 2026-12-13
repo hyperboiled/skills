@@ -1,6 +1,6 @@
 {
   "name": "hyperboiled",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Audit SSH post-quantum readiness, plan key rotations, and manage server inventory and access.",
   "author": {
     "name": "Hyperboiled"

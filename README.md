@@ -1,6 +1,8 @@
 # Hyperboiled Agent Skills
 
-Find and import servers, install Agent, troubleshoot SSH, and manage project access. The plugin bundles [Agent Skills](https://agentskills.io/specification) and a Hyperboiled MCP connection.
+Find and import servers, configure shared SSH aliases, install Agent, troubleshoot SSH, and manage project access. The plugin bundles [Agent Skills](https://agentskills.io/specification) and a Hyperboiled MCP connection.
+
+[See a two-server example](https://hyperboiled.com/mcp). Follow a teammate’s SSH access request from project selection to a separate result for each host. You can view the example without signing in.
 
 ## Install the plugin
 
@@ -89,6 +91,7 @@ This report came from a disposable OpenSSH 10.6p2 session using a pre-pinned hos
 | --- | --- |
 | [Inventory](skills/hyperboiled-inventory/SKILL.md) | “Show the servers in Project Alpha and tell me when Agent last checked in on staging.” |
 | [Server import](skills/hyperboiled-server-import/SKILL.md) | “Preview the hosts in this Ansible inventory for Project Alpha → Staging.” |
+| [Server configuration](skills/hyperboiled-server-configuration/SKILL.md) | “Set staging-api's shared SSH alias to stage-api, then restore its standard alias.” |
 | [SSH post-quantum audit](skills/hyperboiled-ssh-pq-audit/SKILL.md) | “Check SSH across this host list and generate a report.” |
 | [Guided SSH upgrade and key rotation](skills/hyperboiled-ssh-pq-rotation/SKILL.md) | “Help me rotate this key everywhere it is authorized and verify each host after provisioning.” |
 | [Managed SSH access](skills/hyperboiled-ssh-access/SKILL.md) | “Review the managed SSH grants on staging-api.” |
