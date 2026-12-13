@@ -1,9 +1,21 @@
 ---
 name: hyperboiled-ssh-pq-audit
-description: Use when someone asks to audit post-quantum SSH readiness for their own hosts, including negotiated key exchange, host and user authentication, authorized keys, or certificate trust across an Ansible, text, or Hyperboiled inventory.
+description: Use when a developer sees an OpenSSH post-quantum warning or wants to audit SSH readiness for their own hosts using existing session records, authorized keys, certificate trust, or an Ansible, text, or Hyperboiled inventory.
 ---
 
 # Audit SSH post-quantum readiness
+
+> My laptop shows “connection is not using a post-quantum key exchange algorithm” but CI is silent. Do I need to rotate my login key?
+
+Start with the distinction the user needs. The warning concerns key exchange for that session. It alone gives no reason to replace a login key. Silence in CI cannot establish what it negotiated. Compare observed sessions separately and identify any missing evidence.
+
+Try the offline example from this skill directory with Python 3.10 or later.
+
+```sh
+python3 -B scripts/report.py --demo --html demo.html
+```
+
+For a real local run, add `--summary-only` to omit the host rows from standard output. The HTML still contains host details. The demo contrasts a hybrid exchange with classical signatures and a second host with no observations. Use it without an account or access to servers.
 
 Answer two distinct questions for each endpoint and Linux account. What protected the observed connection? What other keys, certificates or authentication paths could the configuration permit? Hybrid key exchange protects session confidentiality against collection for future decryption. Host signatures authenticate the server and user signatures authenticate a login. Evidence for one answers only that question.
 
@@ -13,7 +25,7 @@ Answer two distinct questions for each endpoint and Linux account. What protecte
 - **Plain text.** Accept one host per line, optionally with a port. Use brackets around IPv6 with a port. Supply the intended account. For aliases, distinct accounts or other unambiguous text layouts, normalize to JSON. Clarify ambiguous rows.
 - **Hyperboiled.** Use `hyperboiled-inventory` with the selected connection and granted `inventory.read`. Check the live tool catalog, `whoami`, organization, project binding and exact group membership. Follow pagination to the end or mark it incomplete. Use the advertised endpoint-bearing read when available. Preserve matched server IDs. A name without a verified endpoint is an unresolved target. For native setup use the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). An inventory record or heartbeat supplies no SSH algorithms. Existing Discovery observations can identify some installed keys for a particular account and snapshot. A managed grant describes intended access. Report missing session, trust, certificate or authorization-store evidence as unknown. Do not start Discovery, import records, change access or request write scopes for this audit.
 
-Analyze supplied artifacts offline by default. Inventory identifies candidates. Collect additional observations only for explicitly owned or authorized endpoints and accounts using an established, host-verified administrative connection or an owner-provided export. Never scan a subnet, try credentials, open connections to unknown endpoints, accept a new host key for the audit, run commands from inventory, or change SSH settings. Stop collection for an identity mismatch and preserve the row with the discrepancy.
+Analyze supplied artifacts offline by default. A cloud AI service cannot guarantee local-only processing. For sensitive raw data, run the local helper yourself and share only a reviewed, sanitized summary, or use an approved local environment. Inventory identifies candidates. Collect additional observations only for explicitly owned or authorized endpoints and accounts using an established, host-verified administrative connection or an owner-provided export. Never scan a subnet, try credentials, open connections to unknown endpoints, accept a new host key for the audit, run commands from inventory, or change SSH settings. Stop collection for an identity mismatch and preserve the row with the discrepancy.
 
 ## Gather only the evidence needed
 
@@ -34,8 +46,6 @@ Keep the exact endpoint, port, account, client context, observation time and a s
 - **Unknowns.** Keep unrecognized identifiers and their source for review against the implementation's matching release documentation. Report hybrid or classical only for a recognized algorithm in its proper role. Report experimental separately. Capabilities, configured fallback keys and observed use have separate counts.
 
 ## Produce the report
-
-Example request: “Audit the staging group in this inventory.yml against yesterday's sanitized session records. Show hosts still using classical KEX and accounts with classical authorized keys.”
 
 For the optional offline renderer use one file pair per inventory scope. Normalize hosts to a JSON array with a unique row `id` (alias or stable ID), literal `host`, integer `port` and `account`. Give each account its own row and distinct ID. Supply one observation per matched row with the same four fields, `observed_at`, and the available `session` fields: `kex`, `host_signature`, `host_trust` (`pinned`, `ca-verified`, `conflict` or `unknown`), `login_completed`, `publickey_authenticated` and `user_signature`. Include reviewed file summaries as `key_files: [{"path":".ssh/authorized_keys","types":["ssh-ed25519"]}]`. Omit unobserved values. Never combine observations from different sessions to fill gaps. Set `pinned` or `ca-verified` only for an observed check against the intended trust source. Set `login_completed` only for a completed login bound to this endpoint and account. A completed public-key login also establishes this when `publickey_authenticated` is true. The report counts verified sessions with both host verification and completed login. Each check shows how many included targets have a classified result.
 

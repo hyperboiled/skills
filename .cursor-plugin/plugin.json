@@ -1,7 +1,7 @@
 {
   "name": "hyperboiled",
-  "version": "0.2.1",
-  "description": "Audit SSH post-quantum readiness, plan key rotations, and manage server inventory and access.",
+  "version": "0.3.0",
+  "description": "Review Ansible coverage, explain SSH post-quantum warnings, plan key rotations and manage server access.",
   "author": {
     "name": "Hyperboiled"
   },

@@ -4,6 +4,7 @@ import argparse
 import collections
 import html
 import ipaddress
+import os
 import json
 import re
 from datetime import datetime, timezone, timedelta
@@ -274,7 +275,17 @@ def assess(targets, observations, incomplete=False):
     return [(key, *evaluate(by_key.get(key))) for key in keys]
 
 
-def render(rows, unresolved_count=0, partial_inventory=False):
+def demo_inputs():
+    edge = dict(id="edge-gateway-01", host="198.51.100.46", port=22, account="alice")
+    worker = dict(id="ingest-worker-07", host="203.0.113.74", port=22, account="alice")
+    observation = dict(edge, observed_at="2024-01-03T11:00:00Z", source="Synthetic demo",
+                       session=dict(host_trust="pinned", kex="mlkem768x25519-sha256",
+                                    host_signature="ssh-ed25519", publickey_authenticated=True,
+                                    user_signature="ssh-ed25519"))
+    return [edge, worker], [observation]
+
+
+def render(rows, unresolved_count=0, partial_inventory=False, *, demo=False):
     counts = collections.Counter(state for _, _, checks, _ in rows for state, _ in checks)
     summary = f"{counts['Passed']} passed · {counts['Review']} review · {counts['Unknown']} unknown"
     scope = "Observed sessions and reviewed key files only. Other accounts, trust paths and future deployments are outside this report."
@@ -291,11 +302,25 @@ def render(rows, unresolved_count=0, partial_inventory=False):
         missing.append(f"{unresolved_count} unresolved inventory {'entry' if unresolved_count == 1 else 'entries'}")
     if partial_inventory:
         missing.append("the full inventory size is unknown")
-    warning = "INCOMPLETE INVENTORY — " + ", ".join(missing) + "." if missing else ""
+    warning = "INCOMPLETE INVENTORY – " + ", ".join(missing) + "." if missing else ""
+    demo_label = "Demo report · Synthetic data"
+    interpretation = (
+        "The OpenSSH warning concerns key exchange. "
+        "A new login key alone won’t clear it. Host and user signatures are separate "
+        "checks of server identity and user login. Unknown means the supplied evidence does not establish a result."
+    )
+    demo_takeaway = (
+        "The gateway used hybrid key exchange and classical signatures for "
+        "both the host and the user. We have no session record for the worker."
+    )
     lines = ["SSH post-quantum checks"]
+    if demo:
+        lines.append(demo_label)
     if warning:
         lines.append(warning)
-    lines.extend([coverage, summary, classified_scope, scope])
+    lines.extend([coverage, summary, classified_scope, scope, interpretation])
+    if demo:
+        lines.append(demo_takeaway)
     blocks = []
     escape = html.escape
     for (alias, host, port, account), timestamp, checks, _ in rows:
@@ -314,44 +339,59 @@ main{max-width:980px;margin:auto;padding:40px 30px}header{color:#a1cce6;font-wei
 h2{font-size:24px;margin:0}p{color:#b4c6d9;margin:6px 0 20px}.counts{font-weight:650;font-size:23px;margin-bottom:12px}
 section{padding:24px;background:#102139;border:1px solid #35495e;border-radius:12px;margin:24px 0}table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:13px 10px 13px 0;border-top:1px solid #36465c;overflow-wrap:anywhere}td:last-child{text-align:right}
-.passed{color:#76e3ba}.unknown{color:#bacbdc}.review{color:#ffd185}small{color:#c3d3df}
+.passed{color:#76e3ba}.unknown{color:#bacbdc}.review{color:#ffd185}small{display:block;color:#c3d3df;margin:0 0 16px}h2,p{overflow-wrap:anywhere}
 @media(max-width:620px){main{padding:20px 14px}section{padding:15px}tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-top:1px solid #36465c}th,td{border:0;padding:2px}td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:14px}td:last-child{grid-column:2;grid-row:1}}"""
     page = (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">'
             f'<title>SSH post-quantum checks</title><style>{css}</style><main><header>Hyperboiled Skills</header>'
             f'<h1>SSH post-quantum checks</h1>'
+            + (f'<p><strong>{demo_label}</strong></p>' if demo else "")
             + (f'<p class="review"><strong>{escape(warning)}</strong></p>' if warning else "")
             + f'<p>{coverage}</p><div class="counts">{summary}</div><small>{classified_scope}</small>'
-            f'{"".join(blocks)}<small>{scope}</small></main></html>')
+            f'<p>{interpretation}</p>'
+            + (f'<p>{demo_takeaway}</p>' if demo else "")
+            + f'{"".join(blocks)}<small>{scope}</small></main></html>')
     return "\n".join(lines), page
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inventory", required=True, type=Path, help="Normalized JSON, static Ansible JSON export, or TXT")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--inventory", type=Path, help="Normalized JSON, static Ansible JSON export, or TXT")
+    source.add_argument("--demo", action="store_true", help="Render built-in synthetic examples without reading input files")
     parser.add_argument("--account", help="Target login for TXT or override for an Ansible export")
     parser.add_argument("--evidence", type=Path, help="Sanitized observation array; omitted evidence stays unknown")
     parser.add_argument("--html", type=Path, help="Write a standalone local HTML report")
-    parser.add_argument("--unresolved-count", type=int, default=0,
+    parser.add_argument("--summary-only", action="store_true", help="Omit per-host details from terminal output")
+    parser.add_argument("--unresolved-count", type=int,
                         help="Number of unresolved inventory entries outside the supplied target rows")
     parser.add_argument("--partial-inventory", action="store_true",
                         help="Mark inventory coverage incomplete when the full scope is unknown")
     args = parser.parse_args()
+    if args.demo and (args.account is not None or args.evidence is not None
+                      or args.unresolved_count is not None or args.partial_inventory):
+        parser.error("--demo cannot be combined with --account, --evidence, --unresolved-count or --partial-inventory")
+    unresolved_count = args.unresolved_count if args.unresolved_count is not None else 0
     try:
-        require(args.unresolved_count >= 0, "Unresolved count must be nonnegative")
-        raw = args.inventory.read_text(encoding="utf-8")
-        if args.inventory.suffix.lower() == ".json" or re.match(r"\s*(?:\{|\[\s*[\]{])", raw):
-            targets = parse_json(raw)
-            if isinstance(targets, dict):
-                targets = ansible_export(targets, args.account)
+        require(unresolved_count >= 0, "Unresolved count must be nonnegative")
+        if args.demo:
+            targets, observations = demo_inputs()
         else:
-            targets = parse_text(raw, args.account)
-        observations = parse_json(args.evidence.read_text(encoding="utf-8")) if args.evidence else []
-        rows = assess(targets, observations, incomplete=bool(args.unresolved_count or args.partial_inventory))
-        report, page = render(rows, args.unresolved_count, args.partial_inventory)
+            raw = args.inventory.read_text(encoding="utf-8")
+            if args.inventory.suffix.lower() == ".json" or re.match(r"\s*(?:\{|\[\s*[\]{])", raw):
+                targets = parse_json(raw)
+                if isinstance(targets, dict):
+                    targets = ansible_export(targets, args.account)
+            else:
+                targets = parse_text(raw, args.account)
+            observations = parse_json(args.evidence.read_text(encoding="utf-8")) if args.evidence else []
+        rows = assess(targets, observations, incomplete=bool(unresolved_count or args.partial_inventory))
+        report, page = render(rows, unresolved_count, args.partial_inventory, demo=args.demo)
         if args.html:
-            with args.html.open("x", encoding="utf-8") as handle:
+            fd = os.open(args.html, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
                 handle.write(page)
-        print(report)
+        print(report.partition("\n\n")[0] if args.summary_only else report)
     except (OSError, ValueError, TypeError) as error:
         parser.exit(2, f"Report error: {error}\n")
 

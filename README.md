@@ -4,6 +4,31 @@ Find and import servers, configure shared SSH aliases, install Agent, troublesho
 
 [See a two-server example](https://hyperboiled.com/mcp). Follow a teammate’s SSH access request from project selection to a separate result for each host. You can view the example without signing in.
 
+## Try a local report before you install
+
+Did Ansible reach every host when a contractor left? Open a report with one host missing from the run, one unreachable, and a rotation marked closed even though the old fingerprint came back.
+
+From the repository root with Python 3.10+, run either demo and open its HTML file. Both use fictional data. No account, SSH connection, packages or API calls are needed.
+
+```sh
+python3 -B skills/hyperboiled-ssh-access-review/scripts/review.py --demo --html access.html
+python3 -B skills/hyperboiled-ssh-pq-audit/scripts/report.py --demo --html warning.html
+```
+
+| What you want to know | Start here | Bring your own data |
+| --- | --- | --- |
+| Which servers did the offboarding run miss? | [SSH access review](skills/hyperboiled-ssh-access-review/SKILL.md) | Saved Ansible inventory JSON or host list, plus the play recap or Runner stats event |
+| Why does OpenSSH warn on my laptop but not in CI? | [SSH post-quantum audit](skills/hyperboiled-ssh-pq-audit/SKILL.md) | Existing SSH session evidence for each client |
+| The new key works. Can we retire the old one? | [SSH key rotation](skills/hyperboiled-ssh-pq-rotation/SKILL.md) | Recorded outcomes for the account after deployment |
+
+For a coverage report, compare your intended inventory with a saved run. No spreadsheet required.
+
+```sh
+python3 -B skills/hyperboiled-ssh-access-review/scripts/review.py --inventory inventory.json --recap run.txt --html coverage.html
+```
+
+A recap alone cannot establish key removal. If you already have the [offboarding](https://hyperboiled.com/guides/ssh-offboarding-checklist) or [rotation](https://hyperboiled.com/guides/ssh-key-rotation) tracker, add `--records tracker.csv` to check the rows as well. Keep real inputs and HTML on your own machine. A cloud assistant may receive any files or terminal output you share with it.
+
 ## Install the plugin
 
 Install for Codex or Claude Code. The plugin includes the production MCP connection. If you already configured that endpoint, [install the skills only](#install-skills-only). [Hyperboiled setup guide](https://hyperboiled.com/get-started.md)
@@ -92,7 +117,8 @@ This report came from a disposable OpenSSH 10.6p2 session using a pre-pinned hos
 | [Inventory](skills/hyperboiled-inventory/SKILL.md) | “Show the servers in Project Alpha and tell me when Agent last checked in on staging.” |
 | [Server import](skills/hyperboiled-server-import/SKILL.md) | “Preview the hosts in this Ansible inventory for Project Alpha → Staging.” |
 | [Server configuration](skills/hyperboiled-server-configuration/SKILL.md) | “Set staging-api's shared SSH alias to stage-api, then restore its standard alias.” |
-| [SSH post-quantum audit](skills/hyperboiled-ssh-pq-audit/SKILL.md) | “Check SSH across this host list and generate a report.” |
+| [SSH access review](skills/hyperboiled-ssh-access-review/SKILL.md) | “Which staging hosts are missing from yesterday’s Ansible recap?” |
+| [SSH post-quantum audit](skills/hyperboiled-ssh-pq-audit/SKILL.md) | “Why does OpenSSH warn on my laptop but not in CI?” |
 | [Guided SSH upgrade and key rotation](skills/hyperboiled-ssh-pq-rotation/SKILL.md) | “Help me rotate this key everywhere it is authorized and verify each host after provisioning.” |
 | [Managed SSH access](skills/hyperboiled-ssh-access/SKILL.md) | “Review the managed SSH grants on staging-api.” |
 | [Agent onboarding](skills/hyperboiled-agent-onboarding/SKILL.md) | “Resume Agent installation on the server I already added and tell me when it connects.” |
