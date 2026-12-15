@@ -5,7 +5,7 @@ description: Use when someone asks to set, change or reset a server's shared SSH
 
 # Hyperboiled server configuration
 
-Use the selected Hyperboiled MCP connection to change only the requested server settings. A preview ends with the observed values and proposed patch. An explicit request with exact choices authorizes that patch; ask about unresolved targets or values that would change the action. Shared SSH aliases belong to server inventory. They do not select a Linux username or change SSH grants.
+Use the selected Hyperboiled MCP connection to change only the requested server settings. A preview ends with the observed values and proposed patch. An explicit request with exact choices authorizes that patch; ask about unresolved targets or values that would change the action. For a normal new-server import, the import skill includes choosing and applying a readable alias unless the user provided one or requested the technical default. A request to fill missing aliases on an existing inventory likewise authorizes choosing readable names for those default-alias records. Shared SSH aliases belong to server inventory. They do not select a Linux username or change SSH grants.
 
 ## Resolve the exact server and current permission
 
@@ -37,7 +37,7 @@ For example, set the shared SSH alias with the following shape. Replace both ill
 
 To **restore the standard alias**, resolve a fresh revision and use the same structure with `"ssh_alias": null`. Omitting `ssh_alias` preserves the current alias. Do not submit the displayed `hb-<UUID without hyphens>` standard alias as a custom string: it is 35 characters, while custom aliases are limited to 32.
 
-Custom aliases start with a lowercase ASCII letter and contain only lowercase letters, digits, hyphens or underscores. They are unique across the organization, including names held by inactive servers. On `alias_unavailable`, keep the requested target and report the conflict or ask for another name; do not overwrite another server or silently choose a different alias.
+Custom aliases start with a lowercase ASCII letter and contain only lowercase letters, digits, hyphens or underscores. They are unique across the organization, including names held by inactive servers. On `alias_unavailable`, keep the requested target. For an explicit user-provided name, report the conflict or ask for another name; do not silently substitute one. When the task delegates naming to the agent, select a readable purpose, project or numeric suffix and resolve again, at most three candidates per server. Never take another server’s alias. For a request to fill missing aliases, page the readable inventory, skip inactive servers, configure only records confirmed as `is_default: true`, and preserve existing custom names. Do not present an inventory read as proof that an alias is globally available.
 
 The other supported patch fields are `name`, `environment` and `web_terminal_enabled`. Include only the settings requested and supported by the live schema. Keep unspecified fields absent; do not copy old values or infer defaults. Host addresses, Linux users, keys and grants are outside this patch.
 
