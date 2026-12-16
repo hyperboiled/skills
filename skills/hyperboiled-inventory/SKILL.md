@@ -1,6 +1,6 @@
 ---
 name: hyperboiled-inventory
-description: Use when someone asks to list or find Hyperboiled servers or projects, check a server's monitoring status, or diagnose an empty inventory, authorization error, or unexpected Hyperboiled MCP connection.
+description: Use when someone asks to list or find Hyperboiled servers or projects, check monitoring or SSH key Discovery observations, request fresh single or bulk Discovery, or diagnose an empty inventory, authorization error, or unexpected Hyperboiled MCP connection.
 ---
 
 # Hyperboiled inventory
@@ -24,3 +24,15 @@ Use the configured Hyperboiled MCP connection for read-only inventory. A result 
 If the current tool list lacks a necessary read, use a supported narrower read or report the gap. A 401 calls for native reauthentication on the intended connection. A 403 calls for checking the granted scope and current native access. Missing, hidden, ambiguous, partial, and failed results have different meanings. Avoid inferring absence outside the current readable boundary or using SSH, browser sessions, tokens, or direct API calls to bypass visibility.
 
 Return only the fields needed to answer the request. For an audit, include the matched boundary, exact lookup criteria, native status or visible match, observation time, and whether all pages were read. For example, say “No readable match in Project Alpha after all pages were checked” only after confirming that exact project and completing the read. Keep raw tool dumps, unrelated hosts and opaque values out of the report.
+
+## SSH key Discovery
+
+When advertised, `read_ssh_discovery({"server_id":"…"})` reads existing signed observations with `inventory.read` and current View. It does not launch a scan. Keep the returned `job.job_id` as `job_id` on subsequent pages, pass `offset` from `next_offset`, and continue until it is absent. Report the original observation time, Agent, coverage, gaps and stale status. Partial, stale or unknown coverage cannot establish that a key is absent. Discovery describes authorized-key placements, not a negotiated SSH key exchange or a successful login.
+
+For an explicitly requested fresh scan:
+
+1. Resolve each intended server with `get_operation_target` using `kind: "ssh.discovery"`. This needs current View + Discover and `ssh.discover`; when the live tool requests missing scope, use the existing connection's native consent flow in the same boundary, then repeat `whoami` and resolution. A role denial is separate from missing OAuth scope. Keep every requested target in the report, including inactive cards, missing/unsupported Agent and busy targets. Never install Agent or change access to make a scan eligible without authorization.
+2. Prepare only targets whose current `blockers` is empty and which include an Agent ID and revision. Keep blocked, inactive and no-Agent targets in the report, outside the batch. Prepare `operation: "ssh.discovery"` with at most 20 items. Each item has a stable UUID `item_id` and `discovery: {server_id, agent_id, expected_revision}` copied from that target. Split larger inventories into batches while retaining all per-host outcomes. Review the exact targets and server-issued digest before submitting the original request once. Honor native capacity and retry instructions. If a target becomes busy or stale and blocks atomic preparation, establish that the original request was never admitted, retain its reason, then re-resolve the remaining targets before a new preparation. Recover an unknown submission through its original request instead.
+3. Poll `get_batch_status` for that same `request_id`; recover a lost submit response through the original receipt rather than preparing duplicate work. Accepted/queued/running/processing is not a completed observation. Offline Agents can wait within the native task lifetime. Report complete, partial, failed or expired results per host and read the exact resulting observation with `read_ssh_discovery`, using the item's `discovery.job_id` as `job_id` and its server UUID as `server_id`. Resolve stale or changed bindings again before a new preparation; do not broaden the selection.
+
+A matching member key alone creates neither a managed grant nor panel visibility. SSH config eligibility uses that member's current View and active selected keys in active managed grants. Read your own matches by default; another exact `member_id` requires `ssh.grant` and native Grant authority. Claiming a key, editing a grant and giving resource View are separate authorized actions. A downloaded SSH config is a static file until its owner refreshes it.

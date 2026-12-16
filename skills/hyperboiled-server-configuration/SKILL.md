@@ -1,6 +1,6 @@
 ---
 name: hyperboiled-server-configuration
-description: Use when someone asks to set, change or reset a server's shared SSH alias, rename its inventory card, change its environment or toggle its Web Terminal setting through Hyperboiled.
+description: Use when someone asks to set, change or reset a server's shared SSH alias, rename its inventory card, correct its recorded SSH port, change its environment or toggle its Web Terminal setting through Hyperboiled.
 ---
 
 # Hyperboiled server configuration
@@ -39,7 +39,7 @@ To **restore the standard alias**, resolve a fresh revision and use the same str
 
 Custom aliases start with a lowercase ASCII letter and contain only lowercase letters, digits, hyphens or underscores. They are unique across the organization, including names held by inactive servers. On `alias_unavailable`, keep the requested target. For an explicit user-provided name, report the conflict or ask for another name; do not silently substitute one. When the task delegates naming to the agent, select a readable purpose, project or numeric suffix and resolve again, at most three candidates per server. Never take another server’s alias. For a request to fill missing aliases, page the readable inventory, skip inactive servers, configure only records confirmed as `is_default: true`, and preserve existing custom names. Do not present an inventory read as proof that an alias is globally available.
 
-The other supported patch fields are `name`, `environment` and `web_terminal_enabled`. Include only the settings requested and supported by the live schema. Keep unspecified fields absent; do not copy old values or infer defaults. Host addresses, Linux users, keys and grants are outside this patch.
+The other supported patch fields are `name`, `environment` and `web_terminal_enabled`. Include only the settings requested and supported by the live schema. Keep unspecified fields absent; do not copy old values or infer defaults. When the live schema advertises `port`, a verified endpoint correction uses `server_configure.port` as an integer from 1 to 65535 with the fresh target revision. This updates the card and future SSH config exports, not the host's sshd configuration. It preserves host-key pinning, Agent identity and existing grants; an installed Agent is not required for this inventory edit. Pending SSH checks and application Terminal tickets for the old endpoint are retired. Active bootstrap/recovery or attached host operations can block the change. Report the conflict and resolve again after it ends. Verify the resulting endpoint with `resolve_servers`; do not test another host or weaken host-key verification. Host addresses, Linux users, keys and grants are outside this patch.
 
 ## Submit and verify
 
