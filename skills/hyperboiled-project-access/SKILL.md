@@ -7,7 +7,7 @@ description: Use when someone asks who can access a Hyperboiled Project, Server 
 
 Identify the organization, exact project and groups or servers. When “access” is ambiguous, ask whether the user means inventory visibility, an app action such as Terminal or Operations, or SSH login as a named Linux user. Report each requested layer separately.
 
-When the current connection lacks a scope required for the requested action, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions in the same project or organization, then verify the grant with `whoami` and resolve the target again.
+Before the first write, check permissions for the full requested task. For missing scopes, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions together; preserve the account, boundary and full challenge scopes, including existing `offline_access`. After consent, verify `whoami` in the actual client, resolve fresh targets and continue unfinished actions. If tools still require authentication immediately after consent, reconnect or reload that MCP server before starting another login.
 
 ## Inspect current access
 

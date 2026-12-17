@@ -7,7 +7,7 @@ description: Use when someone asks to update Hyperboiled Agent on one or many se
 
 Confirm the intended organization, project, server set and release intent. Verify the selected connection with `whoami` and inspect the live catalog for `agent.update` and its resolver. Work through the native signed release workflow.
 
-When the current connection lacks a scope required for the requested action, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions in the same project or organization, then verify the grant with `whoami` and resolve the target again.
+Before the first write, check permissions for the full requested task. For missing scopes, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions together; preserve the account, boundary and full challenge scopes, including existing `offline_access`. After consent, verify `whoami` in the actual client, resolve fresh targets and continue unfinished actions. If tools still require authentication immediately after consent, reconnect or reload that MCP server before starting another login.
 
 ## Resolve the rollout
 

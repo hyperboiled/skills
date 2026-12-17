@@ -7,7 +7,7 @@ description: Use when someone asks to enable key-only SSH or Fail2Ban in Hyperbo
 
 Confirm the requested servers, whether the user wants key-only SSH, Fail2Ban, or both, and the intended trusted networks. Inspect the live tool catalog and verify the account, organization, project and scopes with `whoami`. Resolve exact servers and current Agent identities. Use the native operations advertised for that deployment.
 
-When the current connection lacks a scope required for the requested action, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions in the same project or organization, then verify the grant with `whoami` and resolve the target again.
+Before the first write, check permissions for the full requested task. For missing scopes, follow **Add permissions to an existing connection** in the [Hyperboiled setup guide](https://hyperboiled.com/get-started.md). Request only the missing permissions together; preserve the account, boundary and full challenge scopes, including existing `offline_access`. After consent, verify `whoami` in the actual client, resolve fresh targets and continue unfinished actions. If tools still require authentication immediately after consent, reconnect or reload that MCP server before starting another login.
 
 ## Preserve operator access before SSH changes
 

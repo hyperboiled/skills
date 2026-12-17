@@ -40,17 +40,11 @@ codex plugin marketplace add hyperboiled/skills
 codex plugin add hyperboiled@hyperboiled
 ```
 
-Start a new Codex session in your working project. The MCP server appears as `hyperboiled`. For the first CLI login, request inventory and session renewal explicitly.
+Start a new session in your working project if needed to load the plugin. The MCP server appears as `hyperboiled`; use the actual entry name if it differs.
 
-```sh
-codex mcp login hyperboiled --no-browser --scopes inventory.read,offline_access
-```
+**Desktop:** choose **Authenticate** for Hyperboiled in the desktop app. After consent, check that Hyperboiled tools are available and run `whoami` in that same Desktop session.
 
-Open the printed URL in your usual browser profile. In the desktop app, select **Authenticate** for the bundled Hyperboiled server. [Codex MCP documentation](https://developers.openai.com/codex/mcp)
-
-After upgrading from a connection labeled **Unverified assistant · Codex**, reload the updated plugin and start sign-in again. If Codex still shows the old connection as authenticated, run `codex mcp logout hyperboiled` locally and then use the login command above. Choose **Create a new connection** for your intended project or organization once. The old connection remains separate in **My account → Connected assistants**.
-
-For later scope changes on the registered Codex connection, choose **Update an existing connection** and keep the same project or organization.
+For terminal-only login, or if native sign-in is unavailable, use [Codex CLI](#codex-cli) in Troubleshooting.
 
 ### Claude Code
 
@@ -59,7 +53,7 @@ claude plugin marketplace add hyperboiled/skills
 claude plugin install hyperboiled@hyperboiled
 ```
 
-Open Claude Code in your working project. Run `/reload-plugins` if the session is already open. In `/mcp`, select the bundled Hyperboiled server and choose **Authenticate**. The bundled server requests inventory access and session renewal. For terminal-only login, use the [standalone configuration](#verify-the-connection). [Claude Code marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) · [Claude Code MCP](https://code.claude.com/docs/en/mcp#authenticate-with-remote-mcp-servers)
+Open Claude Code in your working project. Run `/reload-plugins` if the session is already open. In `/mcp`, select the bundled Hyperboiled server and choose **Authenticate**. The bundled server requests inventory access and session renewal. For terminal-only login, use [Claude Code from a terminal](#claude-code-from-a-terminal). [Claude Code marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) · [Claude Code MCP](https://code.claude.com/docs/en/mcp#authenticate-with-remote-mcp-servers)
 
 ### GitHub Copilot in VS Code
 
@@ -81,20 +75,95 @@ The account holder completes browser consent on the intended Hyperboiled origin.
 
 ### Add permissions to an existing connection
 
-Start with read access to show inventory. For a requested action that needs another scope, use `whoami` and the live tool catalog to find the missing permission. If the operation is allowed for the current role, ask the account holder to approve only the additional scopes for that task. Keep the existing account, organization or project, and granted scopes. Choose **Update an existing connection** when Hyperboiled offers it. After consent, run `whoami` again, confirm the account, boundary and scopes, and resolve the exact target again before acting.
+1. Before the first change, use `whoami` and the live tool catalog to check permissions for the full requested task. Use advertised read-only eligibility checks when available.
+2. On a scope challenge, request only the missing permissions together. Start with the full challenge scope list; preserve existing scopes and `offline_access` for an existing stay-connected connection, which `whoami` may omit from its action scopes. Keep the same account, project or organization, and existing grant.
+3. Use the client's native **Reconnect** flow. The account holder completes consent and chooses **Update an existing connection** when offered. For a terminal-only client or an unavailable scoped prompt, follow [Troubleshooting](#troubleshooting).
+4. After consent, verify `whoami` in the actual client, reread the exact targets and revisions, and continue unfinished actions. Check original receipts for writes whose outcome is unknown; do not repeat completed changes.
 
-Use a read-only eligibility check for the requested operation when the catalog provides one. For server creation, call `list_project_groups` with `scope: "servers.create"` in the intended project. On an OAuth challenge, use the client's reconnect action if offered, or name the missing permission and give the supported explicit authorization step below. A role denial needs an authorized resource manager. If the check or operation is unavailable in this client, offer the corresponding Hyperboiled app action.
+If consent is declined, keep the current grant and report the unfinished action. If the operation is unavailable in this client, offer its Hyperboiled app action.
 
-- **Codex.** If you see **Reconnect MCP server**, choose **Reconnect**. If the client does not offer a scoped prompt, run `codex mcp login hyperboiled --no-browser --scopes inventory.read,offline_access,servers.create`. This example assumes a read-only connection and a request to register servers. Use the actual MCP entry name and include all currently granted scopes plus the additions needed for this task.
-- **Claude Code.** The bundled connection uses a fixed read-scope list. For writes, use an editable standalone entry. Keep its verified URL and existing scopes, append the required scopes in `oauth.scopes`, and authenticate it again. If an earlier grant is absent from the picker because the entry has a different OAuth client, ask the account holder to approve a separate connection for the same project or organization.
+A native role denial requires an authorized resource manager. Treat a missing scope, an unavailable operation and a client session that has not refreshed as separate failures. Use [Troubleshooting](#troubleshooting) for client-session recovery or unsupported consent flows.
 
-  For a new standalone entry on public Hyperboiled, this example adds server-creation scope. Use the verified endpoint and scope list for your actual task.
+## Troubleshooting
 
-  ```sh
-  claude mcp add-json hyperboiled-write '{"type":"http","url":"https://app.hyperboiled.com/api/v1/mcp","oauth":{"scopes":"inventory.read offline_access servers.create"}}'
-  claude mcp login hyperboiled-write --no-browser
-  ```
-- **Cursor and other MCP clients.** Use the existing connection's login or reconnect flow if consent displays the missing permission. If it is unavailable in that client, offer the corresponding Hyperboiled app action or an explicit-scope client that supports it, with the same project or organization.
+Use the section for your client when native sign-in or scoped reconnection is unavailable, or when tools still require authentication after consent.
+
+### Codex CLI
+
+**Using CLI from Desktop:** confirm Desktop's credential storage before starting login. Use the matching Codex executable/version, working project, profile, `CODEX_HOME` and MCP entry. On installed macOS Desktop builds that use it, the boolean `secret-auth-storage-enabled: true` in `~/Library/Application Support/Codex/statsig-state.json` confirms Secrets; read only that boolean. Use the effective client configuration for other cases, or Desktop **Authenticate** when the storage cannot be confirmed.
+
+For confirmed Secrets storage:
+
+```sh
+codex --enable secret_auth_storage mcp login hyperboiled --scopes inventory.read,offline_access
+```
+
+For confirmed Direct storage, replace `--enable secret_auth_storage` with `--disable secret_auth_storage` in that command. These flags apply to that invocation. Keep global storage settings and existing credentials unchanged. After consent, reconnect the MCP server or start a fresh Desktop session if needed, then verify tools and `whoami` in Desktop. A successful shell login alone does not verify Desktop access.
+
+**Standalone CLI:** request inventory and session renewal explicitly:
+
+```sh
+codex mcp login hyperboiled --scopes inventory.read,offline_access
+```
+
+**For either CLI path:** complete consent in the browser opened by Codex. When the browser runs on the same computer, its loopback redirect returns to the waiting CLI automatically; no callback needs to be copied. If Codex opens the wrong browser profile, open the printed sign-in link in your usual profile. Keep sign-in and callback URLs out of chat and logs. For an existing connection, keep the same account and project or organization, and include all currently granted scopes plus the approved additions in `--scopes`.
+
+**Manual, headless or remote CLI fallback:** add `--no-browser` to the matching command above to open the printed sign-in link yourself. A browser on the same computer can still complete the loopback redirect automatically. If the browser runs on another computer or cannot reach the waiting CLI, paste the full redirected URL from its address bar directly into that CLI, even if the localhost page does not load. Keep the same Desktop credential-storage option when using this fallback. [Codex MCP documentation](https://developers.openai.com/codex/mcp) · [Storage selection in Codex 0.178.0-alpha.5](https://github.com/openai/codex/blob/rust-v0.178.0-alpha.5/codex-rs/core/src/config/auth_keyring.rs#L104)
+
+**Add permissions from CLI:** for a read-only connection used to register servers, the scope example is:
+
+```sh
+codex mcp login hyperboiled --scopes inventory.read,offline_access,servers.create
+```
+
+Use the actual MCP entry and the full challenge scope list plus the missing permissions for the requested task. For Desktop, apply the matching credential-storage option above. Keep the existing account and boundary, and verify `whoami` in Desktop after consent.
+
+### Claude Code from a terminal
+
+Use this standalone setup for a shell-only session. Start with the login command if the matching standalone entry is already configured.
+
+```sh
+claude mcp add-json hyperboiled '{"type":"http","url":"https://app.hyperboiled.com/api/v1/mcp","oauth":{"scopes":"inventory.read offline_access"}}'
+claude mcp login hyperboiled --no-browser
+```
+
+The user opens the printed sign-in link in their usual browser profile. Continue with [Verify the connection](#verify-the-connection).
+
+The bundled connection uses a fixed read-scope list. For writes, use an editable standalone entry. Keep its verified URL and existing scopes, append the required scopes in `oauth.scopes`, and authenticate it again. If an earlier grant is absent from the picker because the entry has a different OAuth client, ask the account holder to approve a separate connection for the same project or organization.
+
+For a new standalone entry on public Hyperboiled, this example adds server-creation scope. Use the verified endpoint and scope list for your actual task.
+
+```sh
+claude mcp add-json hyperboiled-write '{"type":"http","url":"https://app.hyperboiled.com/api/v1/mcp","oauth":{"scopes":"inventory.read offline_access servers.create"}}'
+claude mcp login hyperboiled-write --no-browser
+```
+
+### Cursor connection settings and CLI
+
+Reuse an existing Hyperboiled connection to `https://app.hyperboiled.com/api/v1/mcp`. If it is missing, add the entry below to `mcpServers` in `.cursor/mcp.json`, or in `~/.cursor/mcp.json` if working outside a project. Keep any other MCP entries.
+
+```json
+{
+  "mcpServers": {
+    "hyperboiled": { "url": "https://app.hyperboiled.com/api/v1/mcp" }
+  }
+}
+```
+
+If authorization is needed, choose **Connect** in Cursor MCP settings. In Cursor Agent CLI, enable the server if needed before signing in. Use the configured name if it differs from `hyperboiled`.
+
+```sh
+agent mcp enable hyperboiled
+agent mcp login hyperboiled
+```
+
+If the skills or MCP tools do not appear after setup, restart Cursor and continue with the inventory check.
+
+For writes, use the existing connection's login or reconnect flow if consent displays the missing permission. If the client supports an explicit scope list, preserve the current grant and add only the required scopes there. If neither is available, offer the corresponding Hyperboiled app action or an explicit-scope client for the same project or organization. Do not treat unavailable consent as a role denial.
+
+### Signed in, but tools still require authentication
+
+If OAuth completed but tools still return **Authentication required**, reconnect or reload that MCP server in the actual client, then recheck `whoami` before starting another consent. A successful shell login alone does not verify Desktop access. If the client cannot refresh its session, report the client-session problem separately from a native role denial. Once the grant is verified, resolve fresh targets and continue the unfinished task using the original receipts for uncertain writes.
 
 ## Audit SSH post-quantum readiness
 
